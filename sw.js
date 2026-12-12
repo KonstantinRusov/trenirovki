@@ -1,5 +1,5 @@
-const CACHE='trenirovki-v2';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const CACHE='trenirovki-v3';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./dobavki.html'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

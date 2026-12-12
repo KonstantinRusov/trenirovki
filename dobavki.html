@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мой стек — что, когда и зачем</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1f2a2e;--mute:#6b7a80;--line:#e4ddcf;--acc:#0f766e;--acc2:#d97706;--shot:#b4232a;--ok:#15803d;--chip:#eef6f4;--warn:#fff3d6;--warnInk:#92400e;--new:#e8f0ff;--newInk:#1d4ed8}
+/* в приложении всегда тёмная тема, как у тренировок */
+:root{color-scheme:dark;--bg:#0f1a1c;--card:#1a2527;--ink:#e8eeee;--mute:#93a4a8;--line:#2a393c;--acc:#2dd4bf;--acc2:#fbbf24;--shot:#f87171;--ok:#4ade80;--chip:#16302f;--warn:#3b2f12;--warnInk:#fbbf24;--new:#172446;--newInk:#93b4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 110px}
+header{background:linear-gradient(135deg,#0f766e,#134e4a 60%,#1e293b);color:#fff;border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:27px;letter-spacing:-.3px}
+header .sub{opacity:.88;font-size:14px;margin-top:4px}
+.ring{margin-left:auto;position:relative;width:90px;height:90px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;line-height:1.1;text-align:center}
+.ring b small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0 6px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer;user-select:none;transition:transform .12s}
+.day:hover{transform:translateY(-2px)}
+.day small{display:block;color:var(--mute);font-size:12px}
+.day strong{font-size:18px}
+.day .ic{height:20px;font-size:13px}
+.day.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.day.today strong{color:var(--acc)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 14px;color:var(--mute);font-size:14px;gap:8px}
+.nav button,.btn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:14px}
+.slot{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.slot h2{margin:0 0 2px;font-size:19px;display:flex;align-items:center;gap:8px}
+.slot .when{color:var(--mute);font-size:13.5px;margin-bottom:6px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:11px 6px;border-top:1px dashed var(--line);cursor:pointer;border-radius:10px}
+.item:first-of-type{border-top:none}
+.item input{width:22px;height:22px;margin-top:3px;accent-color:var(--acc);flex:none;cursor:pointer}
+.item .t{font-weight:650}
+.item .n{color:var(--mute);font-size:13.5px;margin-top:3px}
+.item .qty{text-align:right;flex:none;min-width:108px}
+.item .qty b{display:block;color:var(--acc);font-size:16px;white-space:nowrap}
+.item .qty span{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.item.done .t{text-decoration:line-through;opacity:.55}
+.item.shot .qty b{color:var(--shot)}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;margin-left:6px;background:var(--chip);color:var(--acc);font-weight:600;vertical-align:1px}
+.tag.q{background:var(--warn);color:var(--warnInk)}
+.tag.ch{background:var(--new);color:var(--newInk)}
+.empty{color:var(--mute);font-size:14px;padding:8px 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.ring{margin-left:0}.item{flex-wrap:wrap}.item>div:nth-child(2){flex:1 1 0;min-width:0}.item .qty{order:3;flex:1 0 100%;text-align:left;padding-left:34px;min-width:0}.item .qty b,.item .qty span{display:inline;margin-right:8px}.nav span{text-align:center}}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+.row{margin:10px 0}.row .l{display:flex;justify-content:space-between;font-size:14px;gap:8px}.row small{color:var(--mute)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc);font-size:14px}
+ol.tests{columns:2;font-size:14px;padding-left:20px;margin:8px 0 0}
+ul.clean{margin:6px 0 0;padding-left:20px;font-size:14.5px}ul.clean li{margin:5px 0}
+.ok h2{color:var(--ok)} .fix h2{color:var(--acc2)}
+.note{font-size:14.5px}
+.off{font-size:14px;color:var(--mute)}.off s{color:var(--ink)}
+footer{color:var(--mute);font-size:13px;margin-top:18px;text-align:center}
+footer a{color:var(--mute)}
+@media print{body{background:#fff}.week,.nav,.ring,input,.btn{display:none!important}header{background:#0f766e!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slot{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Мой стек</h1>
+    <div class="sub" id="dateLine"></div>
+    <div class="sub" id="shotLine"></div>
+  </div>
+  <div class="ring"><svg width="90" height="90"><circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/><circle id="arc" cx="45" cy="45" r="38" fill="none" stroke="#5eead4" stroke-width="8" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg><b id="pct">0%</b></div>
+</header>
+
+<div class="week" id="week"></div>
+<div class="nav"><button id="prev">← день</button><span id="navText"></span><button id="next">день →</button></div>
+
+<div id="slots"></div>
+
+<div class="grid">
+  <div class="slot ok">
+    <h2>✅ Что вы делаете верно</h2>
+    <ul class="clean">
+      <li><b>Анастрозол</b> — половина таблетки 1 мг в день укола: ровно как у врача.</li>
+      <li><b>Магний на ночь</b> — лучшее время: помогает телу расслабиться перед сном.</li>
+      <li><b>Омега-3 в два приёма с едой</b> — раскладка правильная, мало только количество.</li>
+      <li><b>B12 одна в день.</b> «mcg» на банке — это микрограммы: 1000 мкг = 1 мг. Доза верная.</li>
+      <li><b>Куркумин</b> — продолжать, так и сказал врач.</li>
+    </ul>
+  </div>
+  <div class="slot fix">
+    <h2>✏️ Что поправили</h2>
+    <ul class="clean">
+      <li><b>Омега-3: ~2 → 7 капсул.</b> Самая большая разница. Врач считает по ЭПК+ДГК, а в капсуле их 300 мг, не 1000.</li>
+      <li><b>Глицин: 1 утром → 3 перед сном.</b> Врач назначил 3000 мг на ночь — так его и изучали для сна.</li>
+      <li><b>NAC: 1 на ночь → 2 утром.</b> По письму врача: 1200 мг утром.</li>
+      <li><b>Метилфолат: 1 → 2.</b> Врач писал о капсуле 1000 мкг; из ваших по 400 ближе всего две.</li>
+      <li><b>Куркумин:</b> 1 с завтраком и 1 с ужином — так ровнее и лучше всасывается.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="slot">
+  <h2>🤝 Глицин и NAC — честно о связке</h2>
+  <div class="note">Оба — материал, из которого организм собирает глутатион, свою главную защиту клеток от окисления. Мысль верная. Но в исследованиях этой связки (GlyNAC, пожилые люди) давали около 100 мг на килограмм веса каждого — это граммы, в разы больше ваших доз. При ваших дозах польза именно пары не доказана, вреда нет. Пить их в одну минуту не нужно: NAC утром и глицин вечером работают на одно и то же.</div>
+</div>
+
+<div class="grid">
+  <div class="slot">
+    <h2>⏳ Курсы</h2>
+    <div class="when">Начало 7 декабря 2026 — по письму врача</div>
+    <div id="courses"></div>
+  </div>
+  <div class="slot">
+    <h2>🧪 Контрольные анализы</h2>
+    <div class="when" id="ctrlWhen"></div>
+    <div style="font-size:14px">Сдавать <b>в субботу утром, натощак, до укола</b>: 23 января, 30 января или 6 февраля. Потом — повторная консультация.</div>
+    <details><summary>Список из 22 анализов</summary>
+      <ol class="tests"><li>Общий анализ крови</li><li>Пролактин</li><li>Тестостерон общий</li><li>Эстрадиол</li><li>Общий холестерин</li><li>ЛПВП</li><li>ЛПНП</li><li>Триглицериды</li><li>АЛТ</li><li>АСТ</li><li>Креатинин</li><li>Мочевина</li><li>Ферритин</li><li>Сывороточное железо</li><li>ТТГ</li><li>Фракции билирубина</li><li>Витамин B12</li><li>Фолиевая кислота</li><li>Витамин D</li><li>ГСПГ</li><li>ПСА общий</li><li>Гомоцистеин</li></ol>
+    </details>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="slot">
+    <h2>❓ Спросить у врача</h2>
+    <ul class="clean">
+      <li><b>Омега-3:</b> риск сбоя сердечного ритма отмечали при дозах выше 1,5 г в сутки. Подойдут ли 2100 мг?</li>
+      <li><b>Витамин D 5000 МЕ надолго:</b> добавить кальций в контрольные анализы.</li>
+      <li><b>Метилфолат:</b> 800 мкг вместо 1000 — нормально до новой банки?</li>
+      <li>Свободный тестостерон — в контрольный список.</li>
+      <li><b>Креатин 5 г в день</b> — сказать врачу: он поднимает креатинин в анализе, и это не про почки.</li>
+    </ul>
+  </div>
+  <div class="slot">
+    <h2>🛒 Когда банки закончатся</h2>
+    <ul class="clean">
+      <li><b>Метилфолат 1000 мкг</b> — одна капсула вместо двух.</li>
+      <li><b>Омега-3 покрепче</b> (больше ЭПК+ДГК в капсуле) — меньше капсул в день.</li>
+      <li>Пока нынешние банки не кончились — пейте по этой схеме: она уже точная.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="slot">
+  <h2>🚫 Отменено и не принимаю</h2>
+  <div class="off"><s>Каберголин</s> — отменил врач 07.12.2026 · <s>Станозолол</s> — отменён около 01.10.2026 · <s>Цинк</s> и <s>K2</s> — сейчас не принимаю</div>
+</div>
+
+<div style="text-align:center;margin-top:14px"><button class="btn" onclick="window.print()">🖨 Распечатать</button></div>
+
+<footer>Схему ведёт врач А. К. Ивашин (письмо от 07.12.2026); время приёма, где врач его не назвал, — совет, а не назначение. Обновлено 8 декабря 2026. Отметки хранятся только в этом браузере.<br>
+Источники: глицин и сон — <a href="https://pubmed.ncbi.nlm.nih.gov/22293292/">Bannai, Kawai, 2012</a>; GlyNAC — <a href="https://gero.usc.edu/longevity-institute/?p=1096">USC</a>; куркумин фитосом — этикетки NOW и Jarrow.</footer>
+</div>
+
+<script>
+const DAYS=['вс','пн','вт','ср','чт','пт','сб'], DAYS_FULL=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const START=new Date(2026,11,7), COURSE_END=new Date(2027,1,5), D_SWITCH=new Date(2027,0,7);
+const CTRL_FROM=new Date(2027,0,21), CTRL_TO=new Date(2027,1,7);
+const T_DAY=6, HCG_DAYS=[2,5];
+const key=d=>'stek2-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const days=(a,b)=>Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const fmt=d=>d.getDate()+' '+MONTHS[d.getMonth()];
+const today=new Date(); let cur=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+
+/* k — сколько штук, u — каких, d — сколько вещества, n — зачем и как, ch — что изменилось, c — курс, q — уточнить, s — укол */
+function plan(d){
+  const wd=d.getDay(), inCourse=d<=COURSE_END, before=d<D_SWITCH;
+  const breakfast=[
+    {id:'om1',t:'Омега-3',k:4,u:'капсулы',d:'1200 мг ЭПК+ДГК',ch:'было ~1 → 4',n:'Для сосудов, сердца и против воспаления. В капсуле 300 мг ЭПК+ДГК; за день нужно 7 капсул.'},
+    {id:'d3',t:'Витамин D',k:1,f:1,u:'по вашей банке',d:before?'10 000 МЕ':'5000 МЕ',q:'сколько МЕ в капсуле?',n:before?'У вас 23,5, а лаборатория советует выше 30. Растворяется в жире — только с едой. С 7 января — 5000 МЕ.':'Длительно. Растворяется в жире — только с едой.'},
+    {id:'cur1',t:'Куркумин фитосом',k:1,u:'капсула',d:'½ порции',ch:'1 утром + 1 вечером',n:'Против воспаления. С едой всасывается лучше, два приёма держат уровень ровнее.'},
+    {id:'cre',t:'Креатин',k:1,f:1,u:'5 г',d:'каждый день',n:'Сила и мышцы. Время не важно — важно не пропускать, и в дни без зала тоже. Пейте больше воды. Поднимает креатинин в анализе — скажите врачу.'}
+  ];
+  if(inCourse) breakfast.splice(2,0,
+    {id:'nac',t:'NAC (ацетилцистеин)',k:2,u:'капсулы по 600 мг',d:'1200 мг',c:1,ch:'было 1 на ночь → 2 утром',n:'Материал для глутатиона — защиты клеток от окисления. С завтраком мягче для желудка.'},
+    {id:'fol',t:'Метилфолат',k:2,u:'капсулы по 400 мкг',d:'800 мкг',c:1,ch:'было 1 → 2',n:'В паре с B12 снижает гомоцистеин: у вас 15,3 при норме до 12.'},
+    {id:'b12',t:'Метилкобаламин (B12)',k:1,u:'капсула 1000 мкг',d:'1000 мкг = 1 мг',c:1,n:'B12 у вас 290 — врач хочет поднять. Утром, вместе с метилфолатом: они работают в паре.'});
+  const dinner=[
+    {id:'om2',t:'Омега-3',k:3,u:'капсулы',d:'900 мг ЭПК+ДГК',ch:'было ~1 → 3',n:'Вторая часть дозы. За день: 7 капсул = 2100 мг — нижняя граница назначения врача.'},
+    {id:'cur2',t:'Куркумин фитосом',k:1,u:'капсула',d:'½ порции',n:'Вторая капсула суточной порции, тоже с едой.'}
+  ];
+  const shots=[];
+  if(wd===T_DAY){
+    shots.push({id:'test',t:'Тестостерон энантат',k:0,u:'укол',d:'0,5 мл = 100 мг',s:1,n:'Раз в 7 дней, по субботам.'});
+    shots.push({id:'ana',t:'Анастрозол',k:1,u:'½ таблетки 1 мг',d:'0,5 мг',s:1,n:'Сдерживает переход тестостерона в эстроген. Эстрадиол у вас 104 — в норме.'});
+  }
+  if(HCG_DAYS.includes(wd)) shots.push({id:'hcg',t:'ХГЧ (гонадотропин)',k:0,u:'укол',d:'500 ЕД',s:1,n:'Вторник и пятница. Поддерживает работу яичек, пока идёт терапия. Флакон — в холодильнике.'});
+  const night=[
+    {id:'gly',t:'Глицин',k:3,u:'капсулы по 1000 мг',d:'3000 мг',ch:'был 1 утром → 3 на ночь',n:'Помогает уснуть глубже и проснуться свежее: так его и изучали — 3 г за полчаса до сна.'},
+    {id:'mg',t:'Магний цитрат',k:2,u:'таблетки',d:'200 мг',n:'Расслабляет мышцы перед сном. Цитрат хорошо усваивается; если стул станет мягче — скажите.'}
+  ];
+  return [
+    {ic:'🌅',h:'Завтрак',w:'всё — во время еды, где есть немного жира (орехи, масло, авокадо)',items:breakfast},
+    {ic:'🍽',h:'Ужин',w:'во время еды',items:dinner},
+    {ic:'💉',h:'20:00 — уколы',w:'только в свои дни: суббота — тестостерон и анастрозол, вторник и пятница — ХГЧ',items:shots,empty:'Сегодня уколов нет.'},
+    {ic:'🌙',h:'Перед сном',w:'за 30–40 минут до сна',items:night}
+  ];
+}
+const mem={}; // запас на случай, когда браузер не даёт сохранять
+function load(d){try{return JSON.parse(localStorage.getItem(key(d))||'{}')}catch(e){return mem[key(d)]||{}}}
+function save(d,s){try{localStorage.setItem(key(d),JSON.stringify(s))}catch(e){mem[key(d)]=s}}
+
+function render(){
+  const st=load(cur), p=plan(cur), wd=cur.getDay();
+  let pills=0; p.forEach(sl=>sl.items.forEach(it=>{if(!it.s)pills+=it.k}));
+  document.getElementById('dateLine').textContent=(sameDay(cur,today)?'Сегодня, ':'')+DAYS_FULL[wd]+', '+fmt(cur)+' '+cur.getFullYear();
+  let shot='Без уколов';
+  if(wd===T_DAY) shot='💉 Укол тестостерона + анастрозол в 20:00';
+  else if(HCG_DAYS.includes(wd)) shot='💉 Укол ХГЧ в 20:00';
+  document.getElementById('shotLine').textContent=shot+' · капсул и таблеток за день: '+pills;
+  const mon=new Date(cur); mon.setDate(cur.getDate()-((wd+6)%7));
+  const W=document.getElementById('week'); W.innerHTML='';
+  for(let i=0;i<7;i++){const d=new Date(mon); d.setDate(mon.getDate()+i); const w=d.getDay();
+    const el=document.createElement('div'); el.className='day'+(sameDay(d,cur)?' sel':'')+(sameDay(d,today)?' today':'');
+    el.innerHTML='<small>'+DAYS[w]+'</small><strong>'+d.getDate()+'</strong><div class="ic">'+(w===T_DAY?'💉 Т':HCG_DAYS.includes(w)?'💉 ХГЧ':'')+'</div>';
+    el.onclick=()=>{cur=d;render()}; W.appendChild(el);}
+  document.getElementById('navText').textContent=sameDay(cur,today)?'сегодня':'нажмите на день недели, чтобы вернуться';
+  const S=document.getElementById('slots'); S.innerHTML=''; let total=0,done=0;
+  p.forEach(sl=>{const box=document.createElement('div'); box.className='slot';
+    box.innerHTML='<h2>'+sl.ic+' '+sl.h+'</h2><div class="when">'+sl.w+'</div>';
+    if(!sl.items.length){box.innerHTML+='<div class="empty">'+sl.empty+'</div>'}
+    sl.items.forEach(it=>{total++; const on=!!st[it.id]; if(on)done++;
+      const cnt=(it.k&&!it.f)?(it.k+' '+it.u):it.u;
+      const row=document.createElement('label'); row.className='item'+(on?' done':'')+(it.s?' shot':'');
+      row.innerHTML='<input type="checkbox"'+(on?' checked':'')+'><div style="flex:1"><div><span class="t">'+it.t+'</span>'+(it.c?'<span class="tag">курс</span>':'')+(it.ch?'<span class="tag ch">'+it.ch+'</span>':'')+(it.q?'<span class="tag q">'+it.q+'</span>':'')+'</div><div class="n">'+it.n+'</div></div><div class="qty"><b>'+cnt+'</b><span>'+it.d+'</span></div>';
+      row.querySelector('input').onchange=e=>{const s=load(cur); s[it.id]=e.target.checked; save(cur,s); render()};
+      box.appendChild(row)});
+    S.appendChild(box)});
+  const pc=total?Math.round(done/total*100):0;
+  document.getElementById('pct').innerHTML=pc+'%<small>'+done+' из '+total+'</small>';
+  document.getElementById('arc').setAttribute('stroke-dashoffset',238.8*(1-pc/100));
+  const C=document.getElementById('courses'); C.innerHTML='';
+  const rows=[['NAC, метилфолат, B12',START,COURSE_END,'до '+fmt(COURSE_END)+' '+COURSE_END.getFullYear()],
+              ['Витамин D 10 000 МЕ',START,D_SWITCH,'до '+fmt(new Date(2027,0,6))+', потом 5000 МЕ длительно']];
+  rows.forEach(r=>{const all=days(r[1],r[2]), gone=Math.max(0,Math.min(all,days(r[1],today)+1)), left=Math.max(0,all-gone);
+    C.innerHTML+='<div class="row"><div class="l"><b>'+r[0]+'</b><span>'+(left?'осталось '+left+' дн.':'курс окончен')+'</span></div><div class="bar"><i style="width:'+Math.round(gone/all*100)+'%"></i></div><small>'+r[3]+'</small></div>'});
+  C.innerHTML+='<div class="row"><div class="l"><b>Омега-3, куркумин, креатин, глицин, магний</b><span>постоянно</span></div></div>';
+  const toCtrl=days(today,CTRL_FROM);
+  document.getElementById('ctrlWhen').textContent='Окно: 21 января – 7 февраля 2027'+(toCtrl>0?' · через '+toCtrl+' дн.':today<=CTRL_TO?' · окно открыто':' · окно прошло');
+}
+document.getElementById('prev').onclick=()=>{cur.setDate(cur.getDate()-1);cur=new Date(cur);render()};
+document.getElementById('next').onclick=()=>{cur.setDate(cur.getDate()+1);cur=new Date(cur);render()};
+render();
+</script>
+</body>
+</html>

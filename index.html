@@ -71,6 +71,26 @@ body.resting .page{padding-bottom:96px}
 .sum{background:var(--card);border-radius:16px;padding:12px 14px;font-size:16px}
 .sum div{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:6px 0}
 .sum div:first-child{border-top:none}
+[hidden]{display:none!important}
+.wrap{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#dobavki{position:fixed;inset:0 0 calc(62px + env(safe-area-inset-bottom)) 0;z-index:2}
+#dobavki iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
+#tabs{position:fixed;inset:auto 0 0;z-index:3;display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#tabs button,.action{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
+#tabs button{flex:1;max-width:344px}
+#tabs [aria-current=page],.action.primary{color:var(--acc);border-color:var(--acc)}
+.step{min-width:0}
+.step input{border-bottom:1px solid var(--mute);font-variant-numeric:tabular-nums}
+.step .tip,.original{font-size:13px;color:var(--mute)}
+@media(max-width:520px){.step button{width:32px!important}.step input{font-size:clamp(21px,6vw,32px)!important}.step .row{gap:2px}}
+label.field{display:block;color:var(--mute);font-size:15px;margin:6px 0}
+.field input{display:block;width:100%;margin-top:4px;padding:9px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:17px}
+.edit-card,.replace-box{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.danger{color:var(--bad)}
+.replace-toggle{align-self:flex-start}
+.day,.ex,.sum{overflow-wrap:anywhere}
+.feedback:empty{display:none}
 </style>
 </head>
 <body>
@@ -82,6 +102,9 @@ body.resting .page{padding-bottom:96px}
   <div class="weeks" id="weeks"></div>
   <div class="wk-note" id="wkNote"></div>
   <div id="days"></div>
+  <h2>Мои тренировки</h2>
+  <div id="customDays"></div>
+  <button class="action primary" id="newDay">+ Своя тренировка</button>
   <div class="tools">
     <button type="button" id="export">Сохранить копию записей</button>
     <button type="button" id="import">Загрузить копию</button>
@@ -91,6 +114,25 @@ body.resting .page{padding-bottom:96px}
   <p class="mute" style="font-size:14px">Записи хранятся только в этом телефоне. Раз в неделю сохраняйте копию.</p>
 </div>
 
+<section class="wrap" id="editor" hidden>
+  <h1>Своя тренировка</h1>
+  <form id="workoutForm">
+    <label class="field">Название тренировки<input id="workoutName" required></label>
+    <div id="exerciseList"></div>
+    <button class="action" type="button" id="addExercise">+ упражнение</button>
+    <div class="actions">
+      <button class="action primary">Сохранить</button>
+      <button class="action" type="button" id="cancelEdit">Отмена</button>
+      <button class="action danger" type="button" id="deleteDay">Удалить тренировку</button>
+      <button class="action danger" type="button" id="confirmDelete" hidden>Точно удалить</button>
+    </div>
+    <div role="status" id="editStatus" class="mute"></div>
+  </form>
+</section>
+<section id="dobavki" hidden><iframe id="dobFrame" src="dobavki.html" title="Добавки"></iframe></section>
+<nav id="tabs" aria-label="Разделы">
+  <button data-tab="home">Тренировки</button><button data-tab="dobavki">Добавки</button>
+</nav>
 <div id="run"><div class="pages" id="pages"></div></div>
 <div class="timer" id="timer"><b id="tLeft">1:30</b><span id="tText">Отдых</span><button id="tPlus">+30 с</button><button id="tStop">✕</button></div>
 
@@ -116,7 +158,7 @@ function dayA(w){
   const late=w>=2;
   return [WARM,
     main('squat','Присед со штангой','Ширину стойки подберите под себя: стопы целиком на полу, колени идут по стопам, таз не поднимается раньше груди. Опускаться под контролем, вставать мощно. Отдых 3 минуты. Сделали все 3×5 — в следующий раз +2,5 кг; не вышло — тот же вес; второй раз не вышло — минус 2,5 кг.','Присед до скамьи или обратный выпад с гантелями. Боль больше 3 из 10 — заменить в этот же день.',w),
-    {id:'thrust',name:'Ягодичный мост со штангой',sets:3,reps:'10–12',rest:90,how:'Лопатки на скамье, гриф на тазу (с подкладкой). Поднять таз усилием ягодиц, вверху пауза на секунду, поясницу не прогибать. У Джеффа — лучшее упражнение на ягодицы.',knee:'—'},
+    {id:'rdl',name:'Румынская тяга с гантелями',sets:3,reps:'10–12',rest:90,how:'Гантели перед бёдрами, колени чуть согнуты и не двигаются. Таз уводить назад, спина прямая, гантели скользят по ногам до середины голени или пока спина держится ровно. Вверх — усилием ягодиц, вверху сжать ягодицы. У Джеффа это главное упражнение на заднюю поверхность бедра и ягодицы.',knee:'Гиперэкстензия с акцентом на ягодицы (спина круглая, подъём за счёт ягодиц).'},
     main('bench','Жим штанги лёжа','Перед жимом — 1–2 лёгких подхода наружной ротации с резинкой. Лопатки сведены, гриф опускать на низ груди. На тяжёлом подходе не менять траекторию ради ещё одного повтора. Можно проверить контроль: короткая пауза внизу.','—',w),
     {id:'chin',name:'Подтягивание обратным хватом',sets:3,reps:'6–10',rest:120,how:'До потери чистой техники. Не выходит 6 — гравитрон или тяга верхнего блока обратным хватом. Выходит 10 легко — добавить вес на пояс.',knee:'—'},
     late?{id:'incline',name:'Жим гантелей на наклонной скамье 30°',sets:3,reps:'8–12',rest:90,how:'Скамья 30–45° — у Джеффа лучший угол для верха груди. Гантели опускать под контролем, вверху не стучать.',knee:'—'}
@@ -146,44 +188,59 @@ const PROGRAM={draft:false,weeks:ORDER.map((ord,w)=>({note:WEEK_INFO[w].note,day
 
 /* ===== ХРАНЕНИЕ ===== */
 const LS='trenirovki-v1';
-const status=document.getElementById('status');
+const $=id=>document.getElementById(id);
+const CUSTOM='trenirovki-svoi', SWAPS='trenirovki-zameny', TAB='trenirovki-tab';
+const status=$('status');
 const fileInput=document.getElementById('file');
 const isRecord=value=>value!==null && typeof value==='object' && !Array.isArray(value);
 function validDB(data){
   if(!isRecord(data)||!isRecord(data.sessions)) return false;
   return Object.entries(data.sessions).every(([key,s])=>
-    /^w[1-4]-(pn|sr|pt)$/.test(key) && isRecord(s) && isRecord(s.sets) &&
+    /^(?:w[1-4]-(pn|sr|pt)|c-[a-z0-9_-]+-[0-9]{8})$/.test(key) && isRecord(s) && isRecord(s.sets) &&
     (s.note===undefined || typeof s.note==='string') &&
     Object.entries(s.sets).every(([id,v])=>
-      /^[a-z]+#[0-9]+$/.test(id) && isRecord(v) &&
+      /^[a-z0-9_-]+#[0-9]+$/.test(id) && isRecord(v) &&
       Number.isFinite(v.w) && Number.isFinite(v.r) && typeof v.done==='boolean' &&
       (v.note===undefined || typeof v.note==='string') &&
       (v.ts===undefined || Number.isFinite(v.ts))
     )
   );
 }
-function loadDB(){
-  try{
-    const data=JSON.parse(localStorage.getItem(LS));
-    if(validDB(data)) return data;
-  }catch(e){}
-  return {sessions:{}};
+const validId=id=>typeof id==='string' && /^[a-z0-9_-]+$/.test(id);
+const hasText=s=>typeof s==='string' && s.trim().length>0;
+const uniqueIds=items=>new Set(items.map(item=>item.id)).size===items.length;
+function validSvoi(list){
+  return Array.isArray(list) && list.every(d=>isRecord(d) && validId(d.id) && hasText(d.name) &&
+    Array.isArray(d.ex) && d.ex.length>0 && d.ex.every(e=>isRecord(e) && validId(e.id) &&
+      hasText(e.name) && Number.isSafeInteger(e.sets) && e.sets>0 && hasText(e.reps) &&
+      Number.isSafeInteger(e.rest) && e.rest>=0) && uniqueIds(d.ex)) && uniqueIds(list);
 }
-let db=loadDB();
-function saveDB(d,k){
-  if(k && d.sessions[k]) d.sessions[k].upd=Date.now();
-  try{
-    localStorage.setItem(LS,JSON.stringify(d));
-    return true;
-  }catch(e){
-    status.textContent='Не удалось сохранить записи на телефоне. Сохраните копию.';
-    return false;
-  }
+function validSwaps(map){
+  return isRecord(map) && Object.entries(map).every(([id,name])=>validId(id) && hasText(name));
+}
+function load(key,valid,fallback){
+  try{const value=JSON.parse(localStorage.getItem(key)); if(valid(value)) return value}catch{}
+  return fallback;
+}
+let db=load(LS,validDB,{sessions:{}});
+let svoi=load(CUSTOM,validSvoi,[]), zameny=load(SWAPS,validSwaps,{});
+const saveError='Не удалось сохранить на телефоне. Проверьте свободное место.';
+function put(key,value,feedback){
+  try{localStorage.setItem(key,JSON.stringify(value)); return true}
+  catch{feedback.textContent=saveError; return false}
+}
+function saveSession(key,session,feedback){
+  const next={sessions:{...db.sessions,[key]:{...session,upd:Date.now()}}};
+  if(!put(LS,next,feedback)) return false;
+  db=next;
+  return true;
+}
+function dateKey(date=new Date(),sep=''){
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join(sep);
 }
 document.getElementById('export').onclick=()=>{
-  const now=new Date();
-  const date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const date=dateKey(new Date(),'-');
+  const blob=new Blob([JSON.stringify({sessions:db.sessions,svoi,zameny},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
@@ -202,12 +259,31 @@ fileInput.onchange=async()=>{
   home.inert=true;
   try{
     const data=JSON.parse(await file.text());
-    if(!validDB(data)) throw new Error();
-    if(saveDB(data)){
-      db=data;
-      renderHome();
-      status.textContent='Записи загружены';
+    if(!validDB(data) || ('svoi' in data && !validSvoi(data.svoi)) ||
+       ('zameny' in data && !validSwaps(data.zameny))) throw new Error();
+    const next={sessions:data.sessions};
+    const writes=[[LS,next]];
+    if('svoi' in data) writes.push([CUSTOM,data.svoi]);
+    if('zameny' in data) writes.push([SWAPS,data.zameny]);
+    const undo=[];
+    try{
+      for(const [key,value] of writes){
+        const previous=localStorage.getItem(key);
+        localStorage.setItem(key,JSON.stringify(value));
+        undo.push([key,previous]);
+      }
+    }catch{
+      for(const [key,value] of undo.reverse()){
+        if(value===null) localStorage.removeItem(key); else localStorage.setItem(key,value);
+      }
+      status.textContent=saveError;
+      return;
     }
+    db=next;
+    svoi=data.svoi??svoi;
+    zameny=data.zameny??zameny;
+    renderHome();
+    status.textContent='Записи загружены';
   }catch(e){
     status.textContent='Файл не подошёл';
   }finally{
@@ -219,34 +295,138 @@ const sKey=(w,d)=>'w'+w+'-'+d;
 function lastFor(exId,beforeKey){ // последний записанный подход этого упражнения в другой тренировке
   let best=null;
   for(const [k,s] of Object.entries(db.sessions)){ if(k===beforeKey) continue;
-    for(const [sk,v] of Object.entries(s.sets||{})){ if(sk.startsWith(exId+'#')&&v.done&&(!best||v.ts>best.ts)) best=v; } }
+    for(const [sk,v] of Object.entries(s.sets||{})){ if(sk.startsWith(exId+'#')&&v.done&&(!best||(v.ts??0)>(best.ts??0))) best=v; } }
   return best;
 }
 
 /* ===== ГЛАВНЫЙ ЭКРАН ===== */
-const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const t=new Date(); document.getElementById('today').textContent=t.getDate()+' '+MONTHS[t.getMonth()];
+const customKey=id=>'c-'+id+'-'+dateKey();
 let week=1;
 try{week=+localStorage.getItem(LS+'-week')||1}catch(e){}
+if(!Number.isInteger(week)||week<1||week>4) week=1;
 if(!PROGRAM.draft) document.getElementById('draft').remove();
 function renderHome(){
+  $('today').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
   const W=document.getElementById('weeks'); W.innerHTML='';
   PROGRAM.weeks.forEach((_,i)=>{const b=document.createElement('button'); b.textContent='Неделя '+(i+1); if(i+1===week)b.className='sel';
     b.onclick=()=>{week=i+1; try{localStorage.setItem(LS+'-week',week)}catch(e){} renderHome()}; W.appendChild(b)});
   const wk=PROGRAM.weeks[week-1];
   document.getElementById('wkNote').textContent=wk.note;
   const D=document.getElementById('days'); D.innerHTML='';
-  wk.days.forEach(d=>{const s=db.sessions[sKey(week,d.id)]; const sets=d.ex.reduce((a,e)=>a+e.sets,0);
-    const done=s?Object.values(s.sets||{}).filter(v=>v.done).length:0;
-    const b=document.createElement('button'); b.className='day';
-    b.innerHTML='<span class="st'+(s&&s.finished?' done':'')+'">'+(s&&s.finished?'✓ сделано':done?done+' из '+sets:'не начато')+'</span><b>'+d.name+'</b><div class="meta">'+d.focus+' · '+d.ex.length+' упражн. · '+sets+' подходов</div>';
-    b.onclick=()=>startRun(d); D.appendChild(b)});
+  wk.days.forEach(d=>addCard(D,d,false));
+  $('customDays').replaceChildren();
+  svoi.forEach(d=>addCard($('customDays'),d,true));
 }
+function addCard(parent,d,custom){
+  const key=custom?customKey(d.id):sKey(week,d.id), session=db.sessions[key];
+  const total=d.ex.reduce((sum,e)=>sum+e.sets,0);
+  let done=0;
+  for(const e of d.ex) for(let n=0;n<e.sets;n++) if(session?.sets[e.id+'#'+n]?.done) done++;
+  const b=document.createElement('button');
+  b.className='day';
+  b.innerHTML='<span class="st"></span><b></b><div class="meta"></div>';
+  const badge=b.firstElementChild;
+  const finished=!custom && session?.finished;
+  badge.classList.toggle('done',!!finished || done===total);
+  badge.textContent=finished?'✓ сделано':(custom?session:done)?(custom?'сегодня: ':'')+done+' из '+total:'не начато';
+  b.querySelector('b').textContent=d.name;
+  b.lastElementChild.textContent=(custom?'':d.focus+' · ')+d.ex.length+' упражн. · '+total+' подходов';
+  b.onclick=()=>startRun(d,custom?customKey(d.id):key);
+  parent.append(b);
+  if(custom){
+    const edit=document.createElement('button');
+    edit.className='action'; edit.textContent='Изменить'; edit.setAttribute('aria-label','Изменить: '+d.name);
+    edit.onclick=()=>openEditor(d); parent.append(edit);
+  }
+}
+function showTab(tab){
+  const supplements=tab==='dobavki';
+  $('home').hidden=supplements; $('dobavki').hidden=!supplements;
+  for(const b of $('tabs').children){
+    if(b.dataset.tab===tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  }
+}
+$('tabs').onclick=ev=>{
+  const tab=ev.target.closest('[data-tab]')?.dataset.tab;
+  if(!tab) return;
+  if(tab==='home') renderHome();
+  showTab(tab); window.scrollTo(0,0);
+  try{localStorage.setItem(TAB,tab)}catch{}
+};
+const newId=()=>crypto.randomUUID();
+let editingId=null;
+function addExercise(e={id:newId(),name:'',sets:3,reps:'8–12',rest:90}){
+  const row=document.createElement('div');
+  row.className='edit-card'; row.dataset.id=e.id;
+  row.innerHTML='<label class="field">Название упражнения<input name="name" required></label>'+
+    '<label class="field">Подходы<input name="sets" type="number" inputmode="numeric" min="1" required></label>'+
+    '<label class="field">Повторы<input name="reps" required></label>'+
+    '<label class="field">Отдых, с<input name="rest" type="number" inputmode="numeric" min="0" required></label>'+
+    '<button type="button" class="action danger">Удалить упражнение</button>';
+  for(const input of row.querySelectorAll('input')) input.value=e[input.name];
+  row.querySelector('button').onclick=()=>row.remove();
+  $('exerciseList').append(row);
+}
+function openEditor(d){
+  editingId=d?.id??null;
+  $('workoutName').value=d?.name??'';
+  $('exerciseList').replaceChildren();
+  if(d) d.ex.forEach(addExercise); else addExercise();
+  $('deleteDay').hidden=!d; $('confirmDelete').hidden=true; $('editStatus').textContent='';
+  $('home').hidden=true; $('tabs').hidden=true; $('editor').hidden=false;
+  window.scrollTo(0,0);
+}
+function closeEditor(){
+  $('editor').hidden=true; $('tabs').hidden=false; showTab('home'); renderHome();
+}
+function saveList(next){
+  if(put(CUSTOM,next,$('editStatus'))){svoi=next; closeEditor()}
+}
+$('newDay').onclick=()=>openEditor();
+$('cancelEdit').onclick=closeEditor;
+$('addExercise').onclick=()=>addExercise();
+$('deleteDay').onclick=()=>{$('confirmDelete').hidden=false; $('confirmDelete').focus()};
+$('confirmDelete').onclick=()=>saveList(svoi.filter(d=>d.id!==editingId));
+$('workoutForm').onsubmit=ev=>{
+  ev.preventDefault();
+  const ex=Array.from($('exerciseList').children,row=>{
+    const get=name=>row.querySelector('[name="'+name+'"]').value.trim();
+    return {id:row.dataset.id,name:get('name'),sets:Number(get('sets')),reps:get('reps'),rest:Number(get('rest'))};
+  });
+  const workout={id:editingId??newId(),name:$('workoutName').value.trim(),ex};
+  if(!validSvoi([workout])){
+    $('editStatus').textContent=ex.length?'Проверьте названия, подходы, повторы и отдых.':'Добавьте хотя бы одно упражнение.';
+    return;
+  }
+  saveList(editingId?svoi.map(d=>d.id===editingId?workout:d):[...svoi,workout]);
+};
 
 /* ===== ТРЕНИРОВКА ===== */
 let cur=null;
-function startRun(d){
-  const key=sKey(week,d.id); if(!db.sessions[key]){db.sessions[key]={sets:{},started:Date.now()}; saveDB(db,key);}
+function swapName(id){
+  return Object.hasOwn(zameny,id)?zameny[id]:'';
+}
+function stepField(field,label,value){
+  const mode=field==='w'?'decimal':'numeric';
+  return '<div class="step"><small>'+label+'</small><div class="row">'+
+    '<button data-a="'+field+'-">−</button><input inputmode="'+mode+'" aria-label="'+label+'" data-f="'+field+'" value="'+value+'" placeholder="0">'+
+    '<button data-a="'+field+'+">+</button></div><small class="tip">нажмите, чтобы вписать</small></div>';
+}
+const replaceControls='<button class="action replace-toggle" data-a="replace" aria-expanded="false">Заменить упражнение</button>'+
+  '<div class="replace-box" hidden><label class="field">Своё упражнение<input data-f="swap"></label>'+
+  '<div class="actions"><button class="action primary" data-a="apply">Сохранить</button>'+
+  '<button class="action" data-a="reset">Как в плане</button></div></div>';
+function paintName(pg,e){
+  const name=swapName(e.id);
+  pg.querySelector('.ex').textContent=name||e.name;
+  const line=pg.querySelector('.original');
+  line.hidden=!name; line.textContent=name?'вместо: '+e.name:'';
+  const how=pg.querySelector('details');
+  if(how) how.hidden=!!name;
+}
+function startRun(d,key){
+  if(!db.sessions[key] && !saveSession(key,{sets:{},started:Date.now()},status)) return;
+  const planned=key.startsWith('w');
   cur={d,key}; const P=document.getElementById('pages'); P.innerHTML='';
   const total=d.ex.reduce((a,e)=>a+e.sets,0); let n=0;
   d.ex.forEach((e,ei)=>{ const last=lastFor(e.id,key);
@@ -254,64 +434,127 @@ function startRun(d){
       const prev=si>0?db.sessions[key].sets[e.id+'#'+(si-1)]:null;
       const w=v.w??prev?.w??last?.w??'', r=v.r??'';
       const pg=document.createElement('section'); pg.className='page'+(v.done?' done':''); pg.dataset.sk=sk; pg.dataset.rest=e.rest;
+      const simple=planned && e.simple;
+      pg.dataset.ei=ei;
       pg.innerHTML=
         '<div class="top"><button data-a="exit">← Выйти</button><span>подход '+n+' из '+total+'</span></div>'+
-        '<div class="ex">'+e.name+'</div>'+
+        '<div class="ex"></div><small class="original" hidden></small>'+
         '<div class="setno">Упражнение '+(ei+1)+' из '+d.ex.length+' · подход '+(si+1)+' из '+e.sets+'</div>'+
-        '<div class="target">'+(e.simple?'Время: <b>'+e.reps+'</b>':'Цель: <b>'+e.reps+'</b>'+(/[а-я]/.test(e.reps)?'':' повторов')+' · отдых '+Math.round(e.rest)+' с')+
-          (e.simple?'':'<div class="last">'+(last?'В прошлый раз: '+last.w+' кг × '+last.r:'В прошлый раз: записей нет')+'</div>')+'</div>'+
-        (si===0?'<details class="how"><summary>Как делать</summary><p>'+e.how+'</p>'+(e.knee&&e.knee!=='—'?'<p><b>Замена:</b> '+e.knee+'</p>':'')+'</details>':'')+
-        (e.simple?'':'<div class="fields">'+
-          '<div class="step"><small>Вес, кг</small><div class="row"><button data-a="w-">−</button><input inputmode="decimal" data-f="w" value="'+w+'" placeholder="0"><button data-a="w+">+</button></div></div>'+
-          '<div class="step"><small>Повторы</small><div class="row"><button data-a="r-">−</button><input inputmode="numeric" data-f="r" value="'+r+'" placeholder="0"><button data-a="r+">+</button></div></div>'+
-        '</div>'+
+        '<div class="target">'+(simple?'Время: <b></b>':'Цель: <b></b>'+(/[а-я]/.test(e.reps)?'':' повторов')+' · отдых '+Math.round(e.rest)+' с')+
+          (simple?'':'<div class="last">'+(last?'В прошлый раз: '+last.w+' кг × '+last.r:'В прошлый раз: записей нет')+'</div>')+'</div>'+
+        (si===0 && planned && e.how?'<details class="how"><summary>Как делать</summary><p>'+e.how+'</p>'+(e.knee&&e.knee!=='—'?'<p><b>Замена:</b> '+e.knee+'</p>':'')+'</details>':'')+
+        (si===0 && !simple?replaceControls:'')+
+        (simple?'':'<div class="fields">'+stepField('w','Вес, кг',w)+stepField('r','Повторы',r)+'</div>'+
         '<div class="rir"><small>Сколько ещё мог сделать</small><div class="chips">'+['0','1','2','3+'].map(x=>'<button data-rir="'+x+'"'+(v.rir===x?' class="sel"':'')+'>'+x+'</button>').join('')+'</div></div>')+
         '<textarea data-f="note" placeholder="Заметка: техника, самочувствие…"></textarea>'+
-        '<button class="go" data-a="done">'+(v.done?'✓ Записано — изменить':'✓ Подход сделан')+'</button>'+
+        '<small role="status" class="mute feedback"></small><button class="go" data-a="done">'+(v.done?'✓ Записано — изменить':'✓ Подход сделан')+'</button>'+
         '<div class="hint">листайте вверх — следующий подход</div>';
+      pg.querySelector('.target b').textContent=e.reps;
+      paintName(pg,e);
       pg.querySelector('[data-f=note]').value=v.note||'';
       P.appendChild(pg);
     }});
   const fin=document.createElement('section'); fin.className='page finish';
-  fin.innerHTML='<div class="top"><button data-a="exit">← Выйти</button><span>итог</span></div><h2>Тренировка закончена</h2><div class="sum" id="sum"></div><textarea data-f="snote" placeholder="Как прошла тренировка в целом?"></textarea><button class="go" data-a="finish">Сохранить и выйти</button>';
+  fin.innerHTML='<div class="top"><button data-a="exit">← Выйти</button><span>итог</span></div><h2>Тренировка закончена</h2><div class="sum" id="sum"></div><textarea data-f="snote" placeholder="Как прошла тренировка в целом?"></textarea><small role="status" class="mute feedback"></small><button class="go" data-a="finish">Сохранить и выйти</button>';
   fin.querySelector('[data-f=snote]').value=db.sessions[key].note||'';
   P.appendChild(fin);
+  $('tabs').hidden=true; $('home').hidden=true;
   document.getElementById('run').classList.add('on'); document.body.style.overflow='hidden';
   const first=[...P.querySelectorAll('.page')].find(p=>!p.classList.contains('done'))||fin;
   P.scrollTop=first.offsetTop; renderSum();
 }
 function renderSum(){
-  const s=db.sessions[cur.key], S=document.getElementById('sum'); if(!S) return; const by={};
-  cur.d.ex.forEach(e=>by[e.id]={name:e.name,sets:[]});
-  Object.entries(s.sets).forEach(([sk,v])=>{const id=sk.split('#')[0]; if(Object.hasOwn(by,id)&&v.done) by[id].sets.push(v.w||v.r?v.w+'×'+v.r:'✓')});
-  S.innerHTML=Object.values(by).map(x=>'<div><span>'+x.name+'</span><span>'+(x.sets.join(', ')||'—')+'</span></div>').join('');
+  const s=db.sessions[cur.key], sum=$('sum');
+  sum.replaceChildren();
+  const names=new Map(cur.d.ex.map(e=>[e.id,swapName(e.id)||e.name]));
+  const results=new Map();
+  for(const [sk,v] of Object.entries(s.sets)){
+    if(!v.done) continue;
+    const [id,index]=sk.split('#');
+    if(!names.has(id)) names.set(id,id==='thrust'?'Ягодичный мост со штангой (архив)':id+' (архив)');
+    if(!results.has(id)) results.set(id,[]);
+    results.get(id).push({index:Number(index),text:v.w||v.r?v.w+'×'+v.r:'✓'});
+  }
+  for(const [id,name] of names){
+    const row=document.createElement('div'), label=document.createElement('span'), values=document.createElement('span');
+    label.textContent=name;
+    values.textContent=results.get(id)?.sort((a,b)=>a.index-b.index).map(v=>v.text).join(', ')||'—';
+    row.append(label,values); sum.append(row);
+  }
 }
-document.getElementById('pages').addEventListener('click',ev=>{
+function numberIn(input){
+  if(!input) return 0;
+  const raw=input.value.trim().replace(',','.');
+  const weight=input.dataset.f==='w';
+  const valid=weight?/^(?:[0-9]+\.?[0-9]*|\.[0-9]+)$/.test(raw):/^[0-9]+$/.test(raw);
+  if(raw && (!valid || !Number.isFinite(Number(raw)) || (!weight && !Number.isSafeInteger(Number(raw))))){
+    input.setCustomValidity(weight?'Введите вес, например 17,5.':'Введите целое число повторов.');
+    input.reportValidity();
+    return null;
+  }
+  return Number(raw);
+}
+const pages=$('pages');
+pages.addEventListener('input',ev=>{if(ev.target.matches('input')) ev.target.setCustomValidity('')});
+pages.addEventListener('focusin',ev=>{if(ev.target.matches('.step input')) ev.target.select()});
+pages.addEventListener('click',ev=>{
+  if(ev.target.matches('.step input')){ev.target.select(); return}
   const b=ev.target.closest('button'); if(!b) return; const pg=b.closest('.page'), a=b.dataset.a;
   if(b.dataset.rir){pg.querySelectorAll('[data-rir]').forEach(x=>x.classList.toggle('sel',x===b)); return}
   if(a==='exit'){closeRun(); return}
-  if(a==='w-'||a==='w+'){const i=pg.querySelector('[data-f=w]'); const v=parseFloat(String(i.value).replace(',','.'))||0; i.value=Math.max(0,v+(a==='w+'?2.5:-2.5)); return}
-  if(a==='r-'||a==='r+'){const i=pg.querySelector('[data-f=r]'); const v=parseInt(i.value)||0; i.value=Math.max(0,v+(a==='r+'?1:-1)); return}
+  if(a==='replace'||a==='apply'||a==='reset'){
+    const e=cur.d.ex[Number(pg.dataset.ei)], box=pg.querySelector('.replace-box'), input=box.querySelector('input');
+    const toggle=pg.querySelector('.replace-toggle');
+    if(a==='replace'){
+      box.hidden=!box.hidden;
+      toggle.setAttribute('aria-expanded',String(!box.hidden));
+      if(!box.hidden){input.value=swapName(e.id); input.focus()}
+      return;
+    }
+    const next=Object.assign(Object.create(null),zameny);
+    if(a==='reset') delete next[e.id];
+    else{
+      if(!input.value.trim()){input.setCustomValidity('Введите название упражнения.'); input.reportValidity(); return}
+      next[e.id]=input.value.trim();
+    }
+    if(!put(SWAPS,next,pg.querySelector('[role=status]'))) return;
+    zameny=next;
+    for(const page of pages.querySelectorAll('[data-ei="'+pg.dataset.ei+'"]')) paintName(page,e);
+    box.hidden=true; toggle.setAttribute('aria-expanded','false'); toggle.focus(); renderSum(); return;
+  }
+  if(['w-','w+','r-','r+'].includes(a)){
+    const input=pg.querySelector('[data-f='+a[0]+']'), value=numberIn(input);
+    if(value!==null) input.value=Math.max(0,value+(a[1]==='+'?1:-1)*(a[0]==='w'?2.5:1));
+    return;
+  }
   if(a==='done'){const sk=pg.dataset.sk, rr=pg.querySelector('[data-rir].sel');
-    db.sessions[cur.key].sets[sk]={w:parseFloat(String(pg.querySelector('[data-f=w]')?.value||'').replace(',','.'))||0,r:parseInt(pg.querySelector('[data-f=r]')?.value)||0,rir:rr?rr.dataset.rir:null,note:pg.querySelector('[data-f=note]').value.trim(),done:true,ts:Date.now()};
-    saveDB(db,cur.key); pg.classList.add('done'); b.textContent='✓ Записано — изменить'; renderSum();
+    const w=numberIn(pg.querySelector('[data-f=w]')), r=numberIn(pg.querySelector('[data-f=r]'));
+    if(w===null || r===null) return;
+    const session=db.sessions[cur.key];
+    const record={w,r,rir:rr?rr.dataset.rir:null,note:pg.querySelector('[data-f=note]').value.trim(),done:true,ts:Date.now()};
+    if(!saveSession(cur.key,{...session,sets:{...session.sets,[sk]:record}},pg.querySelector('[role=status]'))) return;
+    pg.classList.add('done'); b.textContent='✓ Записано — изменить'; renderSum();
     const nx=pg.nextElementSibling;
     if(nx&&nx.dataset.sk){ const nw=nx.querySelector('[data-f=w]'); if(nw&&!nw.value) nw.value=db.sessions[cur.key].sets[sk].w||''; if(+pg.dataset.rest>0) startTimer(+pg.dataset.rest); }
     if(nx) document.getElementById('pages').scrollTo({top:nx.offsetTop,behavior:'smooth'}); return}
-  if(a==='finish'){const s=db.sessions[cur.key]; s.note=pg.querySelector('[data-f=snote]').value.trim(); s.finished=Date.now(); saveDB(db,cur.key); closeRun(); return}
+  if(a==='finish'){const s={...db.sessions[cur.key],note:pg.querySelector('[data-f=snote]').value.trim(),finished:Date.now()}; if(saveSession(cur.key,s,pg.querySelector('[role=status]'))) closeRun(); return}
 });
-function closeRun(){document.getElementById('run').classList.remove('on'); document.body.style.overflow=''; stopTimer(); renderHome()}
+function closeRun(){document.getElementById('run').classList.remove('on'); document.body.style.overflow=''; stopTimer(); cur=null; $('tabs').hidden=false; showTab('home'); renderHome()}
 
 /* ===== ТАЙМЕР ОТДЫХА ===== */
-let tEnd=0,tInt=null;
-function startTimer(sec){tEnd=Date.now()+sec*1000; document.getElementById('timer').classList.add('on'); document.body.classList.add('resting'); tick(); clearInterval(tInt); tInt=setInterval(tick,250)}
+let tEnd=0,tInt=null,tHide=null;
+function startTimer(sec){stopTimer(); tEnd=Date.now()+sec*1000; document.getElementById('timer').classList.add('on'); document.body.classList.add('resting'); tick(); clearInterval(tInt); tInt=setInterval(tick,250)}
 function tick(){const left=Math.max(0,Math.round((tEnd-Date.now())/1000)); document.getElementById('tLeft').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-  if(left<=0){clearInterval(tInt); document.getElementById('tText').textContent='Пора!'; try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){} setTimeout(stopTimer,4000)}}
-function stopTimer(){clearInterval(tInt); document.getElementById('timer').classList.remove('on'); document.getElementById('tText').textContent='Отдых'; document.body.classList.remove('resting')}
-document.getElementById('tPlus').onclick=()=>{tEnd+=30000; tick()};
+  if(left<=0){clearInterval(tInt); document.getElementById('tText').textContent='Пора!'; try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){} tHide=setTimeout(stopTimer,4000)}}
+function stopTimer(){clearTimeout(tHide); clearInterval(tInt); document.getElementById('timer').classList.remove('on'); document.getElementById('tText').textContent='Отдых'; document.body.classList.remove('resting')}
+document.getElementById('tPlus').onclick=()=>startTimer(Math.max(0,(tEnd-Date.now())/1000)+30);
 document.getElementById('tStop').onclick=stopTimer;
 
 renderHome();
+let initialTab='home';
+try{if(localStorage.getItem(TAB)==='dobavki') initialTab='dobavki'}catch{}
+showTab(initialTab);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && !$('home').hidden) renderHome()});
 (async()=>{
   try{await navigator.storage?.persist?.()}catch(e){}
 })();
