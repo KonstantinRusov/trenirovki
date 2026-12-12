@@ -560,7 +560,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden && !$('hom
 })();
 (async()=>{
   try{
-    if('serviceWorker' in navigator) await navigator.serviceWorker.register('./sw.js');
+    if('serviceWorker' in navigator) await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   }catch(e){
     status.textContent='Не удалось подготовить приложение для работы без интернета.';
   }
